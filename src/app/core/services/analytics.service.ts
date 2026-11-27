@@ -7,9 +7,15 @@ import { CookieConsentService } from './cookie-consent.service';
 
 type Gtag = (...args: unknown[]) => void;
 
+/** GA4 web akışı "Odivon FaturaPro" (https://faturapro.odivon.com). */
+const GA_MEASUREMENT_ID = 'G-R8V7HVLLWG';
+
 /**
- * Google Analytics 4 (gtag.js). Betik yalnızca canlı ortamda ve kullanıcı analitik çerezlerine onay verdiyse yüklenir;
- * onay geri alınırsa ölçüm durur ve _ga çerezleri silinir. Sayfa görüntülemeleri rota değişiminde elle gönderilir.
+ * Google Analytics 4 (gtag.js), Consent Mode v2 (temel mod). Betik yalnızca canlı ortamda ve kullanıcı analitik
+ * çerezlerine onay verdiyse yüklenir; yüklenmeden önce tüm onay türleri "denied" varsayılır, ardından kullanıcının
+ * kararı "update" ile bildirilir. Onay geri alınırsa ölçüm durur ve _ga çerezleri silinir.
+ * Sayfa görüntülemeleri rota değişiminde elle gönderilir. Veriler hem FaturaPro akışına hem de Firebase
+ * projesinin eski akışına gider.
  */
 @Injectable({ providedIn: 'root' })
 export class AnalyticsService {
@@ -17,13 +23,17 @@ export class AnalyticsService {
     private consent = inject(CookieConsentService);
     private router = inject(Router);
     private readonly enabled = isPlatformBrowser(inject(PLATFORM_ID)) && environment.production;
-    private readonly id = environment.firebase.measurementId;
+    private readonly ids = [...new Set([GA_MEASUREMENT_ID, environment.firebase.measurementId].filter(Boolean))];
     private loaded = false;
     private lastPage = '';
 
     constructor() {
         if (!this.enabled) return;
-        effect(() => (this.consent.analyticsAllowed() ? this.start() : this.stop()));
+        effect(() => {
+            const ads = this.consent.adsAllowed();
+            if (this.consent.analyticsAllowed()) this.start(ads);
+            else this.stop();
+        });
         this.router.events.pipe(filter(e => e instanceof NavigationEnd)).subscribe(() => this.pageView());
     }
 
@@ -40,10 +50,15 @@ export class AnalyticsService {
         return (this.document.defaultView as unknown as { gtag?: Gtag } | null)?.gtag;
     }
 
-    private start(): void {
+    private consentState(analytics: boolean, ads: boolean): Record<string, 'granted' | 'denied'> {
+        const v = (b: boolean) => (b ? 'granted' : 'denied');
+        return { analytics_storage: v(analytics), ad_storage: v(ads), ad_user_data: v(ads), ad_personalization: v(ads) };
+    }
+
+    private start(ads: boolean): void {
         const win = this.document.defaultView as any;
         if (!win) return;
-        win[`ga-disable-${this.id}`] = false;
+        for (const id of this.ids) win[`ga-disable-${id}`] = false;
         if (!this.loaded) {
             win.dataLayer = win.dataLayer || [];
             win.gtag = function () {
@@ -51,13 +66,18 @@ export class AnalyticsService {
                 // eslint-disable-next-line prefer-rest-params
                 win.dataLayer.push(arguments);
             };
+            // Consent Mode v2: önce her şey reddedilmiş varsayılır, karar hemen ardından bildirilir.
+            win.gtag('consent', 'default', this.consentState(false, false));
+            win.gtag('consent', 'update', this.consentState(true, ads));
             win.gtag('js', new Date());
-            win.gtag('config', this.id, { send_page_view: false });
+            for (const id of this.ids) win.gtag('config', id, { send_page_view: false });
             const script = this.document.createElement('script');
             script.async = true;
-            script.src = `https://www.googletagmanager.com/gtag/js?id=${this.id}`;
+            script.src = `https://www.googletagmanager.com/gtag/js?id=${this.ids[0]}`;
             this.document.head.appendChild(script);
             this.loaded = true;
+        } else {
+            win.gtag?.('consent', 'update', this.consentState(true, ads));
         }
         this.pageView();
     }
@@ -65,7 +85,8 @@ export class AnalyticsService {
     private stop(): void {
         const win = this.document.defaultView as any;
         if (!win) return;
-        win[`ga-disable-${this.id}`] = true;
+        win.gtag?.('consent', 'update', this.consentState(false, false));
+        for (const id of this.ids) win[`ga-disable-${id}`] = true;
         // Daha önce bırakılmış _ga çerezlerini her alan adı düzeyinde sil.
         const host = win.location.hostname as string;
         const domains = ['', host, `.${host}`, `.${host.split('.').slice(-2).join('.')}`];
