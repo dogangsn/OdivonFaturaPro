@@ -264,6 +264,17 @@ describe('Çerez onayı, yasal sayfalar ve SEO', () => {
     }
   });
 
+  it('paylaşım görseli 1200x630, giriş sayfası dizin dışı, hakkımızda sayfası yayında', () => {
+    const html = read('src/index.html');
+    expect(html).toContain('content="https://faturapro.odivon.com/og-image.jpg"');
+    expect(html).toContain('name="twitter:card" content="summary_large_image"');
+    expect(existsSync(join(root, 'public/og-image.jpg'))).toBe(true);
+    expect(read('src/app/app.routes.ts')).toContain("seo: 'login', noindex: true");
+    expect(read('src/app/app.routes.server.ts')).toContain("'tr/hakkimizda'");
+    expect(read('public/sitemap.xml')).toContain('<loc>https://faturapro.odivon.com/tr/hakkimizda</loc>');
+    expect(read('public/sitemap.xml')).not.toContain('/login');
+  });
+
   it('robots.txt panel sayfalarını dizinden çıkarır ve sitemap gösterir', () => {
     const robots = read('public/robots.txt');
     expect(robots).toMatch(/Disallow: \/dashboard/);

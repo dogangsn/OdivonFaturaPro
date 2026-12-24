@@ -35,7 +35,8 @@ export class CountrySelectComponent implements OnInit {
 
     countries: CountryConfig[] = COUNTRIES_CONFIG;
 
-    readonly articles = ARTICLES;
+    /** Ana sayfada ilk 8 rehber; tamamı /tr/rehber'de. */
+    readonly articles = ARTICLES.slice(0, 8);
     readonly guides = COUNTRY_GUIDES.map(g => countryGuide(g.slug)!);
     readonly faq = HOME_FAQ;
 

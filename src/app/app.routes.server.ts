@@ -16,6 +16,7 @@ export const serverRoutes: ServerRoute[] = [
     },
   ]),
   { path: 'tr/rehber', renderMode: RenderMode.Prerender },
+  { path: 'tr/hakkimizda', renderMode: RenderMode.Prerender },
   {
     path: 'tr/rehber/:slug',
     renderMode: RenderMode.Prerender,

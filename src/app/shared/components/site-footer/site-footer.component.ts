@@ -15,6 +15,7 @@ import { LEGAL_DOCS } from '../../../core/constants/legal.constant';
         <nav [attr.aria-label]="lang.t('legal.otherDocs')" class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 px-4">
             <a [routerLink]="['/', lang.lang, 'tools', 'vat-calculator']" class="hover:text-primary transition-colors">{{ lang.t('home.vatToolLink') }}</a>
             <a *ngIf="lang.lang === 'tr'" routerLink="/tr/rehber" class="hover:text-primary transition-colors">Fatura rehberleri</a>
+            <a *ngIf="lang.lang === 'tr'" routerLink="/tr/hakkimizda" class="hover:text-primary transition-colors">Hakkımızda ve iletişim</a>
             <a *ngFor="let doc of docs" [routerLink]="'/' + doc.path" class="hover:text-primary transition-colors">{{ lang.t(doc.labelKey) }}</a>
             <button type="button" (click)="consent.openPreferences()" class="hover:text-primary transition-colors bg-transparent border-0 p-0 cursor-pointer">{{ lang.t('legal.cookieSettings') }}</button>
         </nav>

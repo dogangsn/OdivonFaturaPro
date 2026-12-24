@@ -1,5 +1,5 @@
-import { Component, computed, inject } from '@angular/core';
-import { CommonModule, formatDate } from '@angular/common';
+import { Component, DestroyRef, computed, effect, inject } from '@angular/core';
+import { CommonModule, DOCUMENT, formatDate } from '@angular/common';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { map } from 'rxjs';
@@ -25,6 +25,32 @@ export class ArticleComponent {
     readonly meta = computed(() => articleMeta(this.slug()));
     readonly body = computed(() => ARTICLE_BODIES[this.slug() ?? '']);
     readonly others = computed(() => ARTICLES.filter(a => a.slug !== this.slug()));
+
+    constructor() {
+        // Yazının SSS'si FAQPage yapılandırılmış verisi olarak da yayınlanır (gövde bu parçada olduğu için SeoService yerine burada).
+        const document = inject(DOCUMENT);
+        effect(() => {
+            const faq = this.body()?.faq ?? [];
+            let script = document.getElementById('article-faq-jsonld');
+            if (!faq.length) {
+                script?.remove();
+                return;
+            }
+            if (!script) {
+                script = document.createElement('script');
+                script.id = 'article-faq-jsonld';
+                script.setAttribute('type', 'application/ld+json');
+                document.head.appendChild(script);
+            }
+            script.textContent = JSON.stringify({
+                '@context': 'https://schema.org',
+                '@type': 'FAQPage',
+                inLanguage: 'tr',
+                mainEntity: faq.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } }))
+            });
+        });
+        inject(DestroyRef).onDestroy(() => document.getElementById('article-faq-jsonld')?.remove());
+    }
 
     updated(date: string): string {
         return formatDate(date, 'longDate', 'tr');

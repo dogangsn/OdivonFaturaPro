@@ -13,7 +13,8 @@ const QUERY_LANG_PAGES = ['create-invoice', 'pricing'];
 const LEGAL = ['kullanim-sartlari', 'gizlilik-politikasi', 'kvkk-aydinlatma-metni', 'cerez-politikasi', 'mesafeli-satis-sozlesmesi'];
 // Yalnızca Türkçe rehber yazıları (/tr/rehber/<slug>); dil alternatifi yok.
 const ARTICLES = ['fatura-nasil-kesilir', 'proforma-fatura-nedir', 'e-fatura-e-arsiv-farki', 'kdv-nasil-hesaplanir', 'faturada-bulunmasi-gereken-bilgiler',
-  'kdv-tevkifati-nedir', 'serbest-meslek-makbuzu', 'fatura-duzenleme-suresi', 'yurt-disina-fatura-kesme', 'fatura-iptali-ve-iade-faturasi'];
+  'kdv-tevkifati-nedir', 'serbest-meslek-makbuzu', 'fatura-duzenleme-suresi', 'yurt-disina-fatura-kesme', 'fatura-iptali-ve-iade-faturasi',
+  'fatura-ornegi', 'irsaliyeli-fatura-nedir', 'gider-pusulasi-nedir', 'faturada-iskonto', 'fiyat-teklifi-nasil-hazirlanir', 'kur-farki-faturasi', 'fatura-vade-ve-tahsilat', 'sahis-sirketi-fatura-kesme'];
 const today = new Date().toISOString().slice(0, 10);
 
 const localized = (path, lang) => `${SITE_URL}/${lang ? lang + (path ? '/' + path : '') : path}`;
@@ -31,7 +32,7 @@ const urls = [
   ...GUIDES.flatMap(slug => group(`invoice/${slug}`, localized)),
   ...TOOLS.flatMap(path => group(path, localized)),
   ...QUERY_LANG_PAGES.flatMap(path => group(path, queried)),
-  ...['tr/rehber', ...ARTICLES.map(slug => `tr/rehber/${slug}`)].map(path => `  <url><loc>${SITE_URL}/${path}</loc><lastmod>${today}</lastmod></url>`),
+  ...['tr/rehber', 'tr/hakkimizda', ...ARTICLES.map(slug => `tr/rehber/${slug}`)].map(path => `  <url><loc>${SITE_URL}/${path}</loc><lastmod>${today}</lastmod></url>`),
   ...LEGAL.map(path => `  <url><loc>${SITE_URL}/${path}</loc><lastmod>${today}</lastmod></url>`),
 ];
 

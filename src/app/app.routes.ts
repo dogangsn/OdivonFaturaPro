@@ -14,7 +14,7 @@ const loadVatCalculator = () => import('./features/vat-calculator/vat-calculator
 export const routes: Routes = [
     // Public Routes (No Sidebar)
     { path: '', component: CountrySelectComponent, pathMatch: 'full', data: { seo: 'home', localized: true } },
-    { path: 'login', loadComponent: () => import('./features/login/login.component').then(m => m.LoginComponent), data: { seo: 'login' } },
+    { path: 'login', loadComponent: () => import('./features/login/login.component').then(m => m.LoginComponent), data: { seo: 'login', noindex: true } },
     { path: 'create-invoice', loadComponent: () => import('./features/create-invoice/create-invoice.component').then(m => m.CreateInvoiceComponent), data: { seo: 'createInvoice' } },
     { path: 'pricing', loadComponent: () => import('./features/pricing/pricing.component').then(m => m.PricingComponent), data: { seo: 'pricing' } },
 
@@ -26,6 +26,7 @@ export const routes: Routes = [
     // Türkçe rehber yazıları (ARTICLES); yalnızca Türkçe, hreflang yok.
     { path: 'tr/rehber', loadComponent: () => import('./features/articles/articles-index.component').then(m => m.ArticlesIndexComponent), data: { seo: 'articles', singleLang: true } },
     { path: 'tr/rehber/:slug', loadComponent: loadArticle, data: { seo: 'article', singleLang: true } },
+    { path: 'tr/hakkimizda', loadComponent: () => import('./features/about/about.component').then(m => m.AboutComponent), data: { seo: 'about', singleLang: true } },
 
     // `localized`: her dil için önekli sürüm (/de, /de/invoice/germany). Bunlar derlemede önceden render edilir
     // (app.routes.server.ts) ve arama motorlarına hreflang ile gösterilir; önieksiz adres x-default'tur.
