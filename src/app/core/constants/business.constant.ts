@@ -20,8 +20,13 @@ export const ADSENSE = {
     slotId: '',
 };
 
-// iyzico ile kartla ödeme (functions/ altındaki Cloud Functions). Fonksiyonlar ve iyzico anahtarları
-// yayınlanmadan açmayın; ayrıntılar docs/iyzico-sandbox.md.
+// PayTR ile kartla ödeme, Odivon MainAPI üzerinden (environment.mainApiBaseUrl).
+// MainAPI'de "faturapro" ürünü ve /faturapro/payments uçları yayında değilken açmayın; ayrıntılar docs/paytr-mainapi.md.
+// Fiyatlar MainAPI'deki ürün fiyatlarından okunur; buradaki değerler yalnızca MainAPI'ye ulaşılamazsa gösterilir.
 export const PAYMENTS = {
     enabled: false,
+    provider: 'paytr' as const,
+    /** MainAPI'deki ürün kodu (public/saas-pricing?product=..., platform fiyat ve TEST/CANLI mod ayarı). */
+    product: 'faturapro',
+    fallbackPrices: { pro: 299, enterprise: 799 },
 };

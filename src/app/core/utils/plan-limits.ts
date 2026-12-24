@@ -3,10 +3,22 @@ import { UserProfile } from '../models/user.model';
 export const FREE_INVOICE_LIMIT = 5;
 export const FREE_CUSTOMER_LIMIT = 5;
 
-type PlanProfile = Pick<UserProfile, 'plan' | 'monthlyInvoiceLimit' | 'customerLimit'> | null | undefined;
+type PlanProfile = Pick<UserProfile, 'plan' | 'monthlyInvoiceLimit' | 'customerLimit' | 'planExpiresAt'> | null | undefined;
 
-export function isFreePlan(profile: PlanProfile): boolean {
-    return !profile?.plan || profile.plan === 'free';
+/** Ücretli planın süresi dolduysa (MainAPI henüz ücretsize çevirmemiş olsa bile) plan ücretsiz sayılır. */
+export function isPlanExpired(profile: PlanProfile, now = new Date()): boolean {
+    const expires = toDate(profile?.planExpiresAt);
+    return !!expires && expires.getTime() <= now.getTime();
+}
+
+/** Kullanıcının şu an geçerli planı. */
+export function effectivePlan(profile: PlanProfile, now = new Date()): 'free' | 'pro' | 'enterprise' {
+    if (!profile?.plan || profile.plan === 'free' || isPlanExpired(profile, now)) return 'free';
+    return profile.plan;
+}
+
+export function isFreePlan(profile: PlanProfile, now = new Date()): boolean {
+    return effectivePlan(profile, now) === 'free';
 }
 
 function toDate(val: any): Date | null {

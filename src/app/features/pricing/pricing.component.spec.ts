@@ -11,11 +11,16 @@ import { PaymentService } from '../../core/services/payment.service';
 const gap = it.fails;
 
 describe('PricingComponent — ücretli plana geçiş', () => {
-  let paymentService: { initializeCheckoutForm: ReturnType<typeof vi.fn> };
+  let paymentService: { createCheckout: ReturnType<typeof vi.fn>; getSession: ReturnType<typeof vi.fn>; getPrices: ReturnType<typeof vi.fn>; iframeUrl: (t: string) => string };
   let userService: { getUserProfile: ReturnType<typeof vi.fn>; updateUserProfile: ReturnType<typeof vi.fn> };
 
   beforeEach(async () => {
-    paymentService = { initializeCheckoutForm: vi.fn().mockRejectedValue(new Error('down')) };
+    paymentService = {
+      createCheckout: vi.fn().mockRejectedValue(new Error('down')),
+      getSession: vi.fn().mockResolvedValue({ sessionId: 's1', status: 'paid', planId: 'pro' }),
+      getPrices: vi.fn().mockResolvedValue(null),
+      iframeUrl: (t: string) => `https://www.paytr.com/odeme/guvenli/${t}`,
+    };
     userService = {
       getUserProfile: vi.fn().mockResolvedValue({ uid: 'u1', plan: 'free' }),
       updateUserProfile: vi.fn().mockResolvedValue(undefined),
@@ -29,7 +34,7 @@ describe('PricingComponent — ücretli plana geçiş', () => {
         { provide: PaymentService, useValue: paymentService },
         {
           provide: AlertService,
-          useValue: { warning: vi.fn(), error: vi.fn(), loading: vi.fn(), success: vi.fn().mockResolvedValue(true), confirm: vi.fn().mockResolvedValue(true) },
+          useValue: { warning: vi.fn().mockResolvedValue(true), error: vi.fn().mockResolvedValue(true), loading: vi.fn(), close: vi.fn(), success: vi.fn().mockResolvedValue(true), confirm: vi.fn().mockResolvedValue(true) },
         },
       ],
     }).compileComponents();
@@ -77,7 +82,7 @@ describe('PricingComponent — ücretli plana geçiş', () => {
     expect(el.querySelector('app-ad-slot, ins.adsbygoogle')).toBeNull();
   });
 
-  it('kart ödemesi kapalıyken iyzico düğmesi gösterilmez', () => {
+  it('kart ödemesi kapalıyken PayTR düğmesi gösterilmez', () => {
     const fixture = TestBed.createComponent(PricingComponent);
     const lang = TestBed.inject(LanguageService);
     fixture.componentInstance.targetPlanId = 'pro';
@@ -86,12 +91,61 @@ describe('PricingComponent — ücretli plana geçiş', () => {
     expect((fixture.nativeElement as HTMLElement).textContent).not.toContain(lang.t('pricing.payWithCard'));
   });
 
-  it('iyzico ödemesi seçilen planla başlatılır, hata olursa kullanıcı uyarılır', async () => {
+  it('ödeme başlamadan PayTR kart formu (iFrame) açılmaz', () => {
+    const fixture = TestBed.createComponent(PricingComponent);
+    fixture.componentInstance.targetPlanId = 'pro';
+    fixture.componentInstance.showUpgradeModal = true;
+    fixture.detectChanges();
+    expect((fixture.nativeElement as HTMLElement).querySelector('iframe')).toBeNull();
+  });
+
+  it('alıcı bilgileri eksikse PayTR ödemesi başlatılmaz', async () => {
+    const fixture = TestBed.createComponent(PricingComponent);
+    fixture.componentInstance.targetPlanId = 'pro';
+    fixture.componentInstance.buyer = { name: 'Al', phone: '12', address: '' };
+    await fixture.componentInstance.startCardPayment();
+    expect(paymentService.createCheckout).not.toHaveBeenCalled();
+    expect(TestBed.inject(AlertService).warning).toHaveBeenCalled();
+  });
+
+  it('PayTR ödemesi seçilen planla MainAPI üzerinden başlatılır, hata olursa kullanıcı uyarılır', async () => {
     const fixture = TestBed.createComponent(PricingComponent);
     fixture.componentInstance.targetPlanId = 'enterprise';
-    await fixture.componentInstance.startIyzicoPayment();
-    expect(paymentService.initializeCheckoutForm).toHaveBeenCalledWith('enterprise');
+    fixture.componentInstance.buyer = { name: 'Ayşe Yılmaz', phone: '0532 123 45 67', address: 'Atatürk Cad. No:1 Kadıköy İstanbul' };
+    await fixture.componentInstance.startCardPayment();
+    expect(paymentService.createCheckout).toHaveBeenCalledWith('enterprise', 'monthly', {
+      name: 'Ayşe Yılmaz', phone: '0532 123 45 67', address: 'Atatürk Cad. No:1 Kadıköy İstanbul',
+    });
     expect(TestBed.inject(AlertService).error).toHaveBeenCalled();
+    expect(fixture.componentInstance.paytrUrl).toBeNull();
     expect(userService.updateUserProfile).not.toHaveBeenCalled();
+  });
+
+  it('PayTR token gelince kart formu iFrame içinde açılır', async () => {
+    paymentService.createCheckout.mockResolvedValue({ sessionId: 's1', iframeToken: 'tok123' });
+    const fixture = TestBed.createComponent(PricingComponent);
+    fixture.componentInstance.targetPlanId = 'pro';
+    fixture.componentInstance.showUpgradeModal = true;
+    fixture.componentInstance.buyer = { name: 'Ayşe Yılmaz', phone: '05321234567', address: 'Atatürk Cad. No:1 Kadıköy' };
+    await fixture.componentInstance.startCardPayment();
+    fixture.detectChanges();
+    const iframe = (fixture.nativeElement as HTMLElement).querySelector('iframe');
+    expect(iframe?.getAttribute('src')).toBe('https://www.paytr.com/odeme/guvenli/tok123');
+  });
+
+  it('ödeme dönüşünde plan istemciden yazılmaz, MainAPI oturumu sorgulanır', async () => {
+    const fixture = TestBed.createComponent(PricingComponent);
+    await fixture.componentInstance.verifyPayment('s1', 1, 0);
+    expect(paymentService.getSession).toHaveBeenCalledWith('s1');
+    expect(TestBed.inject(AlertService).success).toHaveBeenCalled();
+    expect(userService.updateUserProfile).not.toHaveBeenCalled();
+  });
+
+  it('ödeme hâlâ onay bekliyorsa kullanıcıya bekleme mesajı gösterilir', async () => {
+    paymentService.getSession.mockResolvedValue({ sessionId: 's1', status: 'pending' });
+    const fixture = TestBed.createComponent(PricingComponent);
+    await fixture.componentInstance.verifyPayment('s1', 2, 0);
+    expect(paymentService.getSession).toHaveBeenCalledTimes(2);
+    expect(TestBed.inject(AlertService).warning).toHaveBeenCalled();
   });
 });

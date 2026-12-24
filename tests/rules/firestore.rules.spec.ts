@@ -137,6 +137,16 @@ describe('users/{uid} — profil ve plan', () => {
     });
     await assertSucceeds(updateDoc(doc(asAlice(), 'users', ALICE), { companyName: 'Alice Pro Ltd' }));
   });
+
+  it('Pro kullanıcı abonelik bitiş tarihini kendisi uzatamamalı', async () => {
+    await env.withSecurityRulesDisabled(async ctx => {
+      await updateDoc(doc(ctx.firestore(), 'users', ALICE), {
+        plan: 'pro', monthlyInvoiceLimit: 999999, customerLimit: 999999, planExpiresAt: new Date('2027-01-01'),
+      });
+    });
+    await assertFails(updateDoc(doc(asAlice(), 'users', ALICE), { planExpiresAt: new Date('2099-01-01') }));
+    await assertFails(updateDoc(doc(asAlice(), 'users', ALICE), { lastPaymentSessionId: 'fake' }));
+  });
 });
 
 describe('counters/{uid} — sıralı fatura numarası', () => {

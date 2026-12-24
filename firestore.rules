@@ -20,10 +20,11 @@ service cloud.firestore {
       return isAuthenticated() && request.auth.uid == request.resource.data.userId;
     }
 
-    // Plan ve limit alanları ödeme doğrulandıktan sonra yalnızca sunucu (Admin SDK) tarafından yazılır.
-    // İstemci bu alanları sadece ücretsiz plan değerlerine (5 fatura / 5 müşteri) ayarlayabilir.
+    // Plan, limit ve abonelik alanları PayTR ödemesi doğrulandıktan sonra yalnızca sunucu
+    // (Odivon MainAPI, Admin SDK) tarafından yazılır. İstemci bu alanları sadece ücretsiz plan
+    // değerlerine (5 fatura / 5 müşteri) ayarlayabilir.
     function planFields() {
-      return ['plan', 'monthlyInvoiceLimit', 'customerLimit'];
+      return ['plan', 'monthlyInvoiceLimit', 'customerLimit', 'planExpiresAt', 'planBillingCycle', 'lastPaymentSessionId'];
     }
 
     function isFreePlanData(data) {

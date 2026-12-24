@@ -1,4 +1,4 @@
-import { canAddCustomer, canCreateInvoice, countInvoicesThisMonth } from './plan-limits';
+import { canAddCustomer, canCreateInvoice, countInvoicesThisMonth, effectivePlan, isFreePlan } from './plan-limits';
 
 describe('plan limitleri', () => {
   const now = new Date(2026, 9, 15); // 15 Ekim 2026
@@ -27,5 +27,22 @@ describe('plan limitleri', () => {
     expect(canAddCustomer({ plan: 'free', customerLimit: 5 }, 4)).toBe(true);
     expect(canAddCustomer({ plan: 'free', customerLimit: 5 }, 5)).toBe(false);
     expect(canAddCustomer({ plan: 'enterprise' }, 500)).toBe(true);
+  });
+});
+
+describe('effectivePlan — PayTR aboneliği bitişi', () => {
+  const now = new Date('2027-01-15T12:00:00Z');
+
+  it('bitiş tarihi geçmemiş Pro plan geçerlidir', () => {
+    expect(effectivePlan({ plan: 'pro', planExpiresAt: new Date('2027-02-01') }, now)).toBe('pro');
+  });
+
+  it('bitiş tarihi geçmiş Pro plan ücretsiz sayılır', () => {
+    expect(effectivePlan({ plan: 'pro', planExpiresAt: { seconds: Date.parse('2027-01-01') / 1000 } }, now)).toBe('free');
+    expect(isFreePlan({ plan: 'enterprise', planExpiresAt: '2027-01-14T00:00:00Z' }, now)).toBe(true);
+  });
+
+  it('bitiş tarihi olmayan eski Pro kayıtlar geçerli kalır', () => {
+    expect(effectivePlan({ plan: 'pro' }, now)).toBe('pro');
   });
 });

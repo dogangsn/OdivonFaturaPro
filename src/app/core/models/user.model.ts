@@ -16,6 +16,9 @@ export interface UserProfile {
     plan: 'free' | 'pro' | 'enterprise';
     monthlyInvoiceLimit?: number;
     customerLimit?: number;
+    /** Ücretli planın bitişi. Yalnızca MainAPI (PayTR ödemesi onaylanınca) yazar; geçmişse plan ücretsiz sayılır. */
+    planExpiresAt?: any;
+    planBillingCycle?: 'monthly' | 'yearly';
     termsAcceptedAt?: Date;
     /** Onaylanan kullanım şartları sürümü (TERMS_VERSION). */
     termsVersion?: string;

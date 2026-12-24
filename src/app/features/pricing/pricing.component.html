@@ -101,7 +101,7 @@
 
     <!-- Upgrade / Payment Modal -->
     <div *ngIf="showUpgradeModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
-        <div class="bg-white dark:bg-slate-900 w-full max-w-lg rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+        <div [class]="'bg-white dark:bg-slate-900 w-full rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden max-h-[95vh] flex flex-col ' + (paytrUrl ? 'max-w-2xl' : 'max-w-lg')">
             <!-- Header -->
             <div class="p-6 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
                 <div class="flex items-center gap-3">
@@ -115,13 +115,23 @@
                         <p class="text-xs text-slate-500">{{ lang.t('pricing.upgradeSubtitle') }}</p>
                     </div>
                 </div>
-                <button (click)="showUpgradeModal = false" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1 rounded-lg">
+                <button (click)="closeUpgradeModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1 rounded-lg">
                     <span class="material-symbols-outlined text-xl">close</span>
                 </button>
             </div>
 
+            <!-- PayTR kart formu (iFrame) -->
+            <div *ngIf="paytrUrl" class="flex-1 overflow-y-auto">
+                <iframe [src]="paytrUrl" title="PayTR" class="w-full border-0 min-h-[600px]" style="height: 70vh;" allow="payment"></iframe>
+                <div class="px-6 py-3 border-t border-slate-100 dark:border-slate-800">
+                    <button type="button" (click)="paytrUrl = null" class="text-xs font-semibold text-slate-500 hover:text-primary flex items-center gap-1">
+                        <span class="material-symbols-outlined text-base">arrow_back</span>{{ lang.t('pricing.backToDetails') }}
+                    </button>
+                </div>
+            </div>
+
             <!-- Body -->
-            <div class="p-6 space-y-5">
+            <div *ngIf="!paytrUrl" class="p-6 space-y-5 overflow-y-auto">
                 <div class="flex items-baseline justify-between p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
                     <div>
                         <div class="text-xs text-slate-400 uppercase font-bold tracking-wider">{{ lang.t('pricing.amount') }}</div>
@@ -142,9 +152,20 @@
                     </p>
                 </div>
 
+                <!-- PayTR'nin zorunlu istediği alıcı bilgileri -->
+                <div *ngIf="paymentsEnabled" class="space-y-2.5">
+                    <p class="text-xs font-bold uppercase tracking-wider text-slate-400">{{ lang.t('pricing.buyerTitle') }}</p>
+                    <input [(ngModel)]="buyer.name" name="buyerName" autocomplete="name" maxlength="100" [placeholder]="lang.t('pricing.buyerName')" [attr.aria-label]="lang.t('pricing.buyerName')"
+                        class="w-full px-3 py-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary/40">
+                    <input [(ngModel)]="buyer.phone" name="buyerPhone" type="tel" autocomplete="tel" maxlength="20" [placeholder]="lang.t('pricing.buyerPhone')" [attr.aria-label]="lang.t('pricing.buyerPhone')"
+                        class="w-full px-3 py-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary/40">
+                    <textarea [(ngModel)]="buyer.address" name="buyerAddress" autocomplete="street-address" rows="2" maxlength="300" [placeholder]="lang.t('pricing.buyerAddress')" [attr.aria-label]="lang.t('pricing.buyerAddress')"
+                        class="w-full px-3 py-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary/40 resize-none"></textarea>
+                </div>
+
                 <!-- Contact / Payment Action Buttons -->
                 <div class="space-y-2.5">
-                    <button *ngIf="paymentsEnabled" (click)="startIyzicoPayment()" [disabled]="isUpdating"
+                    <button *ngIf="paymentsEnabled" (click)="startCardPayment()" [disabled]="isUpdating"
                         class="w-full py-3 px-4 bg-primary hover:bg-blue-700 disabled:opacity-60 text-white font-bold rounded-xl text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg shadow-primary/20 transition-all">
                         <span class="material-symbols-outlined text-lg">credit_card</span>
                         {{ lang.t('pricing.payWithCard') }}

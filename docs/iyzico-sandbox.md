@@ -1,3 +1,5 @@
+> **Kullanılmıyor (2026-12-24):** Ödeme sağlayıcısı PayTR oldu ve ödemeler Odivon MainAPI üzerinden alınıyor. Güncel akış: [paytr-mainapi.md](paytr-mainapi.md). `functions/` altındaki iyzico fonksiyonları yayınlanmıyor.
+
 # iyzico Sandbox Kurulumu
 
 Uygulama Checkout Form akışını Firebase Functions üzerinden kullanır. iyzico anahtarları Angular koduna veya `environment` dosyalarına eklenmez.
