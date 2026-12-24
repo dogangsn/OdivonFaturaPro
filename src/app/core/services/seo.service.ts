@@ -8,7 +8,8 @@ import { SITE_URL } from '../constants/site.constant';
 import { COUNTRIES_CONFIG } from '../constants/countries.constant';
 import { countryGuide } from '../constants/country-guides.constant';
 import { HOME_FAQ } from '../constants/home.constant';
-import { ARTICLES_INDEX, ArticleMeta, articleMeta } from '../constants/articles.constant';
+import { ABOUT_PAGE, ARTICLES, ARTICLES_INDEX, ArticleMeta, articleMeta } from '../constants/articles.constant';
+import { BUSINESS } from '../constants/business.constant';
 
 const OG_LOCALES: Record<string, string> = {
     tr: 'tr_TR', en: 'en_GB', de: 'de_DE', fr: 'fr_FR', es: 'es_ES', it: 'it_IT', nl: 'nl_NL', ar: 'ar_AE'
@@ -56,7 +57,7 @@ export class SeoService {
         const guide = key === 'countryGuide' ? countryGuide(this.deepestParam('country')) : undefined;
         if (key === 'countryGuide' && !guide) key = 'notFound';
         // Türkçe rehber yazıları: başlık ve açıklama doğrudan articles.constant.ts'ten gelir.
-        const article = key === 'article' ? articleMeta(this.deepestParam('slug')) : key === 'articles' ? ARTICLES_INDEX : undefined;
+        const article = key === 'article' ? articleMeta(this.deepestParam('slug')) : key === 'articles' ? ARTICLES_INDEX : key === 'about' ? ABOUT_PAGE : undefined;
         if (key === 'article' && !article) key = 'notFound';
         const params = guide
             ? { country: this.lang.t(guide.country.nameKey), tax: guide.country.taxLabel, currency: guide.country.currency }
@@ -89,6 +90,8 @@ export class SeoService {
         this.setStructuredData(!indexable ? null
             : key === 'home' ? this.homeSchema(description)
             : key === 'article' && article ? this.articleSchema(article as ArticleMeta, url)
+            : key === 'articles' ? this.articlesIndexSchema(url)
+            : guide ? this.breadcrumbSchema([[this.lang.t('seo.siteName'), this.versionUrl('', true, this.lang.lang)], [pageTitle ?? '', url]])
             : null);
     }
 
@@ -172,13 +175,23 @@ export class SeoService {
                     inLanguage: languages
                 },
                 {
+                    '@type': 'Organization',
+                    '@id': `${origin}/#organization`,
+                    name: 'Odivon',
+                    url: `${origin}/`,
+                    logo: `${origin}/logo-128.png`,
+                    email: BUSINESS.supportEmail,
+                    sameAs: ['https://odivon.com']
+                },
+                {
                     '@type': 'SoftwareApplication',
+                    publisher: { '@id': `${origin}/#organization` },
                     name: this.lang.t('seo.siteName'),
                     url: `${origin}/`,
                     description,
                     applicationCategory: 'BusinessApplication',
                     operatingSystem: 'Web',
-                    image: `${origin}/odivon-violet-loop.png`,
+                    image: `${origin}/og-image.jpg`,
                     inLanguage: this.lang.lang,
                     availableLanguage: languages,
                     areaServed: AREA_SERVED,
@@ -198,19 +211,56 @@ export class SeoService {
     }
 
     private articleSchema(article: ArticleMeta, url: string): object {
-        const publisher = { '@type': 'Organization', name: this.lang.t('seo.siteName'), url: `${SITE_URL}/`, logo: `${SITE_URL}/odivon-violet-loop.png` };
+        const publisher = { '@type': 'Organization', name: 'Odivon', url: `${SITE_URL}/`, logo: { '@type': 'ImageObject', url: `${SITE_URL}/logo-128.png` } };
         return {
             '@context': 'https://schema.org',
-            '@type': 'Article',
-            headline: article.title,
-            description: article.description,
-            inLanguage: 'tr',
-            datePublished: article.updated,
-            dateModified: article.updated,
-            mainEntityOfPage: url,
-            image: `${SITE_URL}/odivon-violet-loop.png`,
-            author: publisher,
-            publisher
+            '@graph': [
+                {
+                    '@type': 'Article',
+                    headline: article.title,
+                    description: article.description,
+                    inLanguage: 'tr',
+                    datePublished: article.published ?? article.updated,
+                    dateModified: article.updated,
+                    mainEntityOfPage: url,
+                    image: `${SITE_URL}/og-image.jpg`,
+                    author: publisher,
+                    publisher
+                },
+                this.breadcrumbList([['Ana sayfa', `${SITE_URL}/tr`], [ARTICLES_INDEX.title, `${SITE_URL}/tr/rehber`], [article.title, url]])
+            ]
+        };
+    }
+
+    /** /tr/rehber: yazı listesi (ItemList) ve konum. */
+    private articlesIndexSchema(url: string): object {
+        return {
+            '@context': 'https://schema.org',
+            '@graph': [
+                {
+                    '@type': 'CollectionPage',
+                    name: ARTICLES_INDEX.title,
+                    description: ARTICLES_INDEX.description,
+                    inLanguage: 'tr',
+                    url,
+                    mainEntity: {
+                        '@type': 'ItemList',
+                        itemListElement: ARTICLES.map((a, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE_URL}/tr/rehber/${a.slug}`, name: a.title }))
+                    }
+                },
+                this.breadcrumbList([['Ana sayfa', `${SITE_URL}/tr`], [ARTICLES_INDEX.title, url]])
+            ]
+        };
+    }
+
+    private breadcrumbSchema(items: [string, string][]): object {
+        return { '@context': 'https://schema.org', ...this.breadcrumbList(items) };
+    }
+
+    private breadcrumbList(items: [string, string][]): object {
+        return {
+            '@type': 'BreadcrumbList',
+            itemListElement: items.map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item }))
         };
     }
 

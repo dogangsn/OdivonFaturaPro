@@ -9,6 +9,8 @@ export interface ArticleMeta {
     description: string;
     /** Son güncelleme (YYYY-AA-GG). */
     updated: string;
+    /** İlk yayın (YYYY-AA-GG); yoksa updated. */
+    published?: string;
 }
 
 export const ARTICLES: ArticleMeta[] = [
@@ -72,6 +74,54 @@ export const ARTICLES: ArticleMeta[] = [
         description: 'Hatalı faturanın iptali, e-Fatura ve e-Arşiv faturada iptal ve itiraz süreçleri ile iade faturasının ne zaman ve kim tarafından kesileceği.',
         updated: '2026-10-22',
     },
+    {
+        slug: 'fatura-ornegi',
+        title: 'Fatura Örneği: Alan Alan Doğru Fatura',
+        description: 'Örnek değerlerle bir satış faturasının tüm bölümleri: satıcı ve alıcı bilgileri, kalemler, KDV, toplamlar ve ödeme bilgileri.',
+        updated: '2026-12-24',
+    },
+    {
+        slug: 'irsaliyeli-fatura-nedir',
+        title: 'İrsaliyeli Fatura ve Sevk İrsaliyesi Nedir?',
+        description: 'Sevk irsaliyesi ile irsaliyeli fatura arasındaki fark, hangisinin ne zaman kullanılacağı, 7 gün kuralı ve e-İrsaliye.',
+        updated: '2026-12-24',
+    },
+    {
+        slug: 'gider-pusulasi-nedir',
+        title: 'Gider Pusulası Nedir, Nasıl Düzenlenir?',
+        description: 'Mükellef olmayan kişilerden yapılan alımlar için gider pusulası: kim düzenler, hangi bilgiler yazılır, stopaj ve faturadan farkı.',
+        updated: '2026-12-24',
+    },
+    {
+        slug: 'faturada-iskonto',
+        title: 'Faturada İskonto Nasıl Gösterilir?',
+        description: 'Satır iskontosu, fatura altı iskonto ve sonradan verilen indirimlerin faturada gösterilmesi; iskontonun KDV matrahına etkisi.',
+        updated: '2026-12-24',
+    },
+    {
+        slug: 'fiyat-teklifi-nasil-hazirlanir',
+        title: 'Fiyat Teklifi Nasıl Hazırlanır?',
+        description: 'Fiyat teklifinde bulunması gereken bölümler, geçerlilik süresi, teklif ile proforma ve fatura farkı ve kabul oranını artıran ipuçları.',
+        updated: '2026-12-24',
+    },
+    {
+        slug: 'kur-farki-faturasi',
+        title: 'Kur Farkı Faturası Nedir, Kim Keser?',
+        description: 'Dövizli satışlarda kur farkı nasıl oluşur, faturayı satıcı mı alıcı mı keser, KDV hesabı ve ihracatta kur farkı.',
+        updated: '2026-12-24',
+    },
+    {
+        slug: 'fatura-vade-ve-tahsilat',
+        title: 'Fatura Vadesi ve Tahsilat Takibi',
+        description: 'Faturaya vade yazma, ödemeyi kolaylaştırma, hatırlatma mesajı örneği ve geciken ödemeleri takip etmek için basit bir düzen.',
+        updated: '2026-12-24',
+    },
+    {
+        slug: 'sahis-sirketi-fatura-kesme',
+        title: 'Fatura Kesmek İçin Şahıs Şirketi Gerekir mi?',
+        description: 'Şirket kurmadan fatura kesilir mi? Şahıs şirketi, serbest meslek ve esnaf muaflığı farkları ve ilk faturaya kadar adımlar.',
+        updated: '2026-12-24',
+    },
 ];
 
 export function articleMeta(slug: string | null | undefined): ArticleMeta | undefined {
@@ -82,4 +132,10 @@ export function articleMeta(slug: string | null | undefined): ArticleMeta | unde
 export const ARTICLES_INDEX: Pick<ArticleMeta, 'title' | 'description'> = {
     title: 'Fatura ve KDV Rehberleri',
     description: 'Fatura kesme, KDV hesaplama, e-Fatura ve e-Arşiv, KDV tevkifatı, serbest meslek makbuzu ve yurt dışı faturası hakkında pratik Türkçe rehberler.',
+};
+
+/** Hakkımızda ve iletişim sayfasının (/tr/hakkimizda) başlık ve açıklaması. */
+export const ABOUT_PAGE: Pick<ArticleMeta, 'title' | 'description'> = {
+    title: 'Hakkımızda ve İletişim',
+    description: 'Odivon FaturaPro kimdir, ne yapar? Ücretsiz çevrim içi fatura programımız, ilkelerimiz ve bize ulaşabileceğiniz iletişim bilgileri.',
 };
