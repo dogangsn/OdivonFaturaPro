@@ -951,6 +951,8 @@ export const ar: Record<string, string> = {
     "pricing.paymentPending": "دفعتك بانتظار تأكيد البنك. ستُفعَّل باقتك تلقائيًا خلال دقائق.",
     "pricing.verifyingPayment": "جارٍ التحقق من دفعتك...",
     "pricing.backToDetails": "تعديل البيانات",
+    "pricing.testPaidTitle": "تم استلام دفعة تجريبية",
+    "pricing.testPaid": "تمت الدفعة في وضع الاختبار لدى PayTR؛ لم يتم خصم أي مبلغ فعلي لذلك لم تُفعَّل الباقة.",
     "legal.cookiePolicy": "سياسة ملفات تعريف الارتباط",
     "legal.cookieSettings": "تفضيلات ملفات تعريف الارتباط",
     "legal.salesShort": "عقد البيع عن بُعد",

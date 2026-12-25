@@ -951,6 +951,8 @@ export const it: Record<string, string> = {
     "pricing.paymentPending": "Il pagamento è in attesa di conferma dalla banca. Il piano verrà attivato automaticamente entro pochi minuti.",
     "pricing.verifyingPayment": "Verifica del pagamento in corso...",
     "pricing.backToDetails": "Modifica dati",
+    "pricing.testPaidTitle": "Pagamento di prova ricevuto",
+    "pricing.testPaid": "Il pagamento è stato effettuato in modalità test PayTR; nessun addebito reale, quindi il piano non è stato attivato.",
     "legal.cookiePolicy": "Cookie Policy",
     "legal.cookieSettings": "Preferenze cookie",
     "legal.salesShort": "Contratto di vendita a distanza",

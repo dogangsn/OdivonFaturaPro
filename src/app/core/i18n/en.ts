@@ -951,6 +951,8 @@ export const en: Record<string, string> = {
     "pricing.paymentPending": "Your payment is awaiting bank confirmation. Your plan will be activated automatically within a few minutes.",
     "pricing.verifyingPayment": "Verifying your payment...",
     "pricing.backToDetails": "Edit details",
+    "pricing.testPaidTitle": "Test payment received",
+    "pricing.testPaid": "The payment was made in PayTR test mode; no real charge was made, so the plan was not activated.",
     "legal.cookiePolicy": "Cookie Policy",
     "legal.cookieSettings": "Cookie Preferences",
     "legal.salesShort": "Distance Sales Agreement",

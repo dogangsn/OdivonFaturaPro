@@ -951,6 +951,8 @@ export const tr: Record<string, string> = {
     "pricing.paymentPending": "Ödemeniz bankadan onay bekliyor. Onaylanınca paketiniz birkaç dakika içinde otomatik açılır.",
     "pricing.verifyingPayment": "Ödemeniz doğrulanıyor...",
     "pricing.backToDetails": "Bilgileri düzenle",
+    "pricing.testPaidTitle": "Test ödemesi alındı",
+    "pricing.testPaid": "Ödeme PayTR test modunda yapıldı; gerçek çekim olmadığı için paket açılmadı.",
     "legal.cookiePolicy": "Çerez Politikası",
     "legal.cookieSettings": "Çerez Tercihleri",
     "legal.salesShort": "Mesafeli Satış Sözleşmesi",

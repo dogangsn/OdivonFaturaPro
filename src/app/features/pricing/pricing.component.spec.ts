@@ -34,7 +34,7 @@ describe('PricingComponent — ücretli plana geçiş', () => {
         { provide: PaymentService, useValue: paymentService },
         {
           provide: AlertService,
-          useValue: { warning: vi.fn().mockResolvedValue(true), error: vi.fn().mockResolvedValue(true), loading: vi.fn(), close: vi.fn(), success: vi.fn().mockResolvedValue(true), confirm: vi.fn().mockResolvedValue(true) },
+          useValue: { warning: vi.fn().mockResolvedValue(true), error: vi.fn().mockResolvedValue(true), loading: vi.fn(), close: vi.fn(), info: vi.fn().mockResolvedValue(true), success: vi.fn().mockResolvedValue(true), confirm: vi.fn().mockResolvedValue(true) },
         },
       ],
     }).compileComponents();

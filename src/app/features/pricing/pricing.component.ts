@@ -177,6 +177,10 @@ export class PricingComponent implements OnInit {
                     await this.alertService.success(this.lang.t('pricing.paymentSuccessTitle'), this.lang.t('pricing.paymentSuccess'));
                     return;
                 }
+                if (session.status === 'test_paid') {
+                    await this.alertService.info(this.lang.t('pricing.testPaidTitle'), this.lang.t('pricing.testPaid'));
+                    return;
+                }
                 if (session.status === 'failed' || session.status === 'expired') {
                     await this.alertService.error(this.lang.t('pricing.paymentFailedTitle'), this.lang.t('pricing.paymentFailed'));
                     return;

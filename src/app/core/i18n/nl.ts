@@ -951,6 +951,8 @@ export const nl: Record<string, string> = {
     "pricing.paymentPending": "Uw betaling wacht op bevestiging van de bank. Uw abonnement wordt binnen enkele minuten automatisch geactiveerd.",
     "pricing.verifyingPayment": "Betaling wordt geverifieerd...",
     "pricing.backToDetails": "Gegevens bewerken",
+    "pricing.testPaidTitle": "Testbetaling ontvangen",
+    "pricing.testPaid": "De betaling is gedaan in de PayTR-testmodus; er is niets afgeschreven, dus het abonnement is niet geactiveerd.",
     "legal.cookiePolicy": "Cookiebeleid",
     "legal.cookieSettings": "Cookievoorkeuren",
     "legal.salesShort": "Overeenkomst op afstand",

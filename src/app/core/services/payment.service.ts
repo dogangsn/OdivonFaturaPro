@@ -23,7 +23,8 @@ export interface PaytrCheckout {
     currency?: string;
 }
 
-export type PaymentStatus = 'pending' | 'paid' | 'failed' | 'expired';
+/** test_paid: PayTR TEST modunda başarılı ödeme; plan açılmaz. */
+export type PaymentStatus = 'pending' | 'paid' | 'test_paid' | 'failed' | 'expired';
 
 export interface PaymentSessionStatus {
     sessionId: string;

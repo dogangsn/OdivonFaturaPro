@@ -951,6 +951,8 @@ export const de: Record<string, string> = {
     "pricing.paymentPending": "Ihre Zahlung wartet auf die Bestätigung der Bank. Ihr Paket wird in wenigen Minuten automatisch freigeschaltet.",
     "pricing.verifyingPayment": "Zahlung wird bestätigt...",
     "pricing.backToDetails": "Angaben bearbeiten",
+    "pricing.testPaidTitle": "Testzahlung erhalten",
+    "pricing.testPaid": "Die Zahlung erfolgte im PayTR-Testmodus; ohne echte Belastung wurde das Paket nicht freigeschaltet.",
     "legal.cookiePolicy": "Cookie-Richtlinie",
     "legal.cookieSettings": "Cookie-Einstellungen",
     "legal.salesShort": "Fernabsatzvertrag",

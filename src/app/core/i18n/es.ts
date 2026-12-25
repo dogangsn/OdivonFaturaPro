@@ -951,6 +951,8 @@ export const es: Record<string, string> = {
     "pricing.paymentPending": "Tu pago está pendiente de confirmación bancaria. Tu plan se activará automáticamente en unos minutos.",
     "pricing.verifyingPayment": "Verificando tu pago...",
     "pricing.backToDetails": "Editar datos",
+    "pricing.testPaidTitle": "Pago de prueba recibido",
+    "pricing.testPaid": "El pago se hizo en modo de prueba de PayTR; no hubo cargo real, así que el plan no se activó.",
     "legal.cookiePolicy": "Política de cookies",
     "legal.cookieSettings": "Preferencias de cookies",
     "legal.salesShort": "Contrato de venta a distancia",
