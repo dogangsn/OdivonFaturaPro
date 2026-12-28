@@ -172,6 +172,14 @@ describe('Çerez onayı, yasal sayfalar ve SEO', () => {
     expect(html).toContain('rel="canonical"');
   });
 
+  it('istemci kabuğu (index.csr.html) ana sayfanın canonical/hreflang etiketlerini diğer sayfalara taşımaz', () => {
+    // Kabuk tüm önceden render edilmeyen sayfalara sunulur; "/" için dokunulmamış kopya index.html olarak yazılır.
+    expect(JSON.parse(read('package.json')).scripts.build).toBe('ng build && node scripts/postbuild-csr-shell.mjs');
+    const script = read('scripts/postbuild-csr-shell.mjs');
+    for (const tag of ['rel="canonical"', 'rel="alternate" hreflang', 'property="og:url"']) expect(script, tag).toContain(tag);
+    expect(script).toContain("'index.html'");
+  });
+
   it('herkese açık her sayfanın çevrili başlığı ve açıklaması var', () => {
     for (const key of ['home', 'login', 'pricing', 'createInvoice', 'vatCalculator', ...LEGAL_DOCS.map(d => d.type)]) {
       for (const [code, table] of Object.entries(languages)) {
